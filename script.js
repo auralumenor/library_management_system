@@ -1098,6 +1098,34 @@ if (compactViewToggle) {
     });
 }
 
+// Mobile Responsive Navigation
+const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+const mobileOverlay = document.getElementById('mobile-overlay');
+const appSidebar = document.querySelector('.sidebar');
+
+if (mobileMenuBtn && appSidebar && mobileOverlay) {
+    mobileMenuBtn.addEventListener('click', () => {
+        appSidebar.classList.add('open');
+        mobileOverlay.classList.add('active');
+    });
+
+    mobileOverlay.addEventListener('click', () => {
+        appSidebar.classList.remove('open');
+        mobileOverlay.classList.remove('active');
+    });
+
+    // Close sidebar on clicking a nav item
+    sidebarNavItems.forEach(item => {
+        item.addEventListener('click', () => {
+             appSidebar.classList.remove('open');
+             mobileOverlay.classList.remove('active');
+        });
+    });
+}
+
+// ==========================================
+// INITIALIZATION KICK-OFF
+// ==========================================
 // Global scope expose for the inline onclick handler
 window.toggleAuthMode = toggleAuthMode;
 

@@ -682,13 +682,53 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.025em; }
 .auth-wrapper {
     min-height: 100vh;
     width: 100vw;
-    background: radial-gradient(circle at top right, var(--primary-light) 0%, var(--bg-dark) 80%);
+    display: flex;
+    background: var(--bg-dark);
+}
+
+.auth-banner {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    position: relative;
+    padding: 3rem;
+    overflow: hidden;
+}
+
+.auth-banner .banner-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.4) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.banner-content {
+    position: relative;
+    z-index: 10;
+    max-width: 500px;
+}
+
+.auth-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: var(--bg-surface);
 }
 
 .auth-card {
     width: 100%;
-    max-width: 420px;
-    padding: 2.5rem 2rem;
+    max-width: 440px;
+    padding: 2.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
 }
 
@@ -963,4 +1003,66 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.025em; }
 [data-theme="light"] .form-select option {
     background-color: #fff;
     color: var(--text-primary);
+}
+
+/* --- Responsive Media Queries --- */
+
+@media (max-width: 1024px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .auth-banner {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .app-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        z-index: 1000;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .mobile-only {
+        display: flex !important;
+    }
+
+    .dropdown-overlay.active {
+        display: block;
+        z-index: 900;
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-container {
+        width: 95%;
+        padding: 1.5rem;
+    }
+
+    .topbar .search-container input {
+        width: 150px;
+    }
+
+    .topbar .search-container input:focus {
+        width: 200px;
+    }
 }

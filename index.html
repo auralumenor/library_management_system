@@ -13,8 +13,33 @@
 </head>
 <body>
     <!-- Authentication View -->
-    <div id="auth-view" class="auth-wrapper flex-center">
-        <div class="auth-card card">
+    <div id="auth-view" class="auth-wrapper">
+        <!-- Left Side: Informative Banner -->
+        <div class="auth-banner">
+            <div class="banner-content">
+                <i data-lucide="library" class="banner-logo" style="width: 64px; height: 64px; margin-bottom: 1.5rem; color: #fff;"></i>
+                <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: #fff;">Enterprise Library Management</h1>
+                <p style="font-size: 1.1rem; color: rgba(255,255,255,0.8); margin-bottom: 2rem; line-height: 1.6;">
+                    Streamline your catalog, track active loans, and manage your member base through a powerful and insightful dashboard. 
+                </p>
+                <div class="banner-features" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div class="feature-item" style="display: flex; align-items: center; gap: 0.75rem; color: #fff;">
+                        <i data-lucide="check-circle" style="color: var(--emerald);"></i> Real-time Inventory Tracking
+                    </div>
+                    <div class="feature-item" style="display: flex; align-items: center; gap: 0.75rem; color: #fff;">
+                        <i data-lucide="check-circle" style="color: var(--emerald);"></i> Member Role Management
+                    </div>
+                    <div class="feature-item" style="display: flex; align-items: center; gap: 0.75rem; color: #fff;">
+                        <i data-lucide="check-circle" style="color: var(--emerald);"></i> Insightful Analytics
+                    </div>
+                </div>
+            </div>
+            <div class="banner-overlay"></div>
+        </div>
+
+        <!-- Right Side: Auth Forms -->
+        <div class="auth-container">
+            <div class="auth-card card">
             
             <!-- Login Container (Default Active) -->
             <div id="login-container" class="auth-section">
@@ -107,6 +132,7 @@
                 </form>
             </div>
             
+            </div>
         </div>
     </div>
 
@@ -114,6 +140,9 @@
     <div id="app-view" style="display: none;">
         <div class="app-layout">
         
+        <!-- Mobile Overlay -->
+        <div id="mobile-overlay" class="dropdown-overlay"></div>
+
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-header">
@@ -145,9 +174,14 @@
             
             <!-- Topbar -->
             <header class="topbar">
-                <div class="search-container">
-                    <i data-lucide="search" class="search-icon"></i>
-                    <input type="text" id="search-input" placeholder="Search inventory by title or author...">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <button id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Menu" style="display: none;">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div class="search-container">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Search inventory...">
+                    </div>
                 </div>
                 <div class="topbar-actions" style="position: relative;">
                     <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme" title="Theme: System">
