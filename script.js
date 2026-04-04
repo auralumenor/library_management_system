@@ -360,13 +360,98 @@ function checkAuth() {
     if (currentUser) {
         authView.classList.add('d-none');
         appView.style.display = 'block';
+        
         displayUsername.textContent = currentUser.username;
+        const displayUserRole = document.getElementById('display-user-role');
+        if (displayUserRole) displayUserRole.textContent = currentUser.role || 'Member';
+        
+        const displayUserAvatar = document.getElementById('display-user-avatar');
+        if (displayUserAvatar) {
+            displayUserAvatar.innerHTML = `${currentUser.username.charAt(0).toUpperCase()}
+                <span id="user-status-dot" class="status-dot online"></span>`;
+        }
+
         renderBooksUI(); // Initial render data when logged in
     } else {
         appView.style.display = 'none';
         authView.classList.remove('d-none');
     }
 }
+
+// Profile Context Menu Logic
+const profileMenuToggle = document.getElementById('profile-menu-toggle');
+const profileContextMenu = document.getElementById('profile-context-menu');
+
+if (profileMenuToggle && profileContextMenu) {
+    profileMenuToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isHidden = profileContextMenu.style.display === 'none';
+        profileContextMenu.style.display = isHidden ? 'block' : 'none';
+    });
+}
+
+function toggleUserStatus(statusString) {
+    const mainDot = document.getElementById('user-status-dot');
+    if (mainDot) {
+        if (statusString === 'online') {
+            mainDot.className = 'status-dot online';
+        } else {
+            mainDot.className = 'status-dot away';
+        }
+    }
+    if (profileContextMenu) profileContextMenu.style.display = 'none';
+}
+window.toggleUserStatus = toggleUserStatus;
+
+function openMyBorrowedBooks() {
+    if (!currentUser) return;
+    
+    // Filter books borrowed explicitly by this user
+    const borrowedByMe = books.filter(b => b.isBorrowed && b.borrowerName === currentUser.username);
+    
+    let htmlContent = '<div class="content-grid" style="grid-template-columns: 1fr; gap: 1rem;">';
+    if (borrowedByMe.length === 0) {
+        htmlContent += `<div style="text-align: center; color: var(--text-muted); padding: 1rem;">You have not borrowed any books.</div>`;
+    } else {
+        borrowedByMe.forEach(book => {
+            htmlContent += `
+                <div class="book-item">
+                    <div class="book-info">
+                        <div class="book-icon"><i data-lucide="book"></i></div>
+                        <div class="book-details">
+                            <h3>${book.title}</h3>
+                            <p>${book.author}</p>
+                        </div>
+                    </div>
+                </div>`;
+        });
+    }
+    htmlContent += '</div>';
+
+    openModal(
+        "My Borrowed Books",
+        htmlContent,
+        `<button class="btn btn-primary" onclick="closeModal()">Close</button>`
+    );
+    if (profileContextMenu) profileContextMenu.style.display = 'none';
+}
+window.openMyBorrowedBooks = openMyBorrowedBooks;
+
+// Global Click Handler Additions
+document.addEventListener('click', (e) => {
+    // Existing notifications code...
+    if (notificationsDropdown && notificationsBtn) {
+        if (!notificationsDropdown.contains(e.target) && !notificationsBtn.contains(e.target)) {
+            notificationsDropdown.style.display = 'none';
+        }
+    }
+    // Profile Menu Click Away
+    if (profileContextMenu && profileMenuToggle) {
+        if (!profileContextMenu.contains(e.target) && !profileMenuToggle.contains(e.target)) {
+            profileContextMenu.style.display = 'none';
+        }
+    }
+});
 
 // ==========================================
 // 5. CORE LOGIC
@@ -1048,14 +1133,7 @@ if (notificationsBtn && notificationsDropdown) {
     });
 }
 
-// Close dropdown when clicking outside
-document.addEventListener('click', (e) => {
-    if (notificationsDropdown && notificationsBtn) {
-        if (!notificationsDropdown.contains(e.target) && !notificationsBtn.contains(e.target)) {
-            notificationsDropdown.style.display = 'none';
-        }
-    }
-});
+// Close dropdown when clicking outside handled by top-level global listener
 
 // Help Modal
 if (helpBtn) {

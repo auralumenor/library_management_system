@@ -1005,6 +1005,53 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.025em; }
     color: var(--text-primary);
 }
 
+/* --- Profile Menu & Status Dots --- */
+.clickable-profile:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+[data-theme="light"] .clickable-profile:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.status-dot {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-card);
+}
+.status-dot.online {
+    background-color: var(--emerald);
+}
+.status-dot.away {
+    background-color: var(--amber);
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: left;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+.menu-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+[data-theme="light"] .menu-item:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
 /* --- Responsive Media Queries --- */
 
 @media (max-width: 1024px) {

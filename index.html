@@ -155,17 +155,42 @@
                 <a href="#" class="nav-item" data-target="members-view"><i data-lucide="users"></i> Members</a>
                 <a href="#" class="nav-item" data-target="settings-view"><i data-lucide="settings"></i> Settings</a>
             </nav>
-            <div class="sidebar-footer">
-                <div class="user-profile mb-sm">
-                    <div class="avatar">A</div>
-                    <div class="user-info">
-                        <span class="user-name" id="display-username">Admin User</span>
-                        <span class="user-role">Super Admin</span>
+            <div class="sidebar-footer" style="padding: 1rem; border-top: 1px solid var(--border-color); position: relative;">
+                <!-- Profile Toggle Trigger -->
+                <div class="user-profile clickable-profile" id="profile-menu-toggle" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; border-radius: var(--radius-md); cursor: pointer; transition: background 0.2s ease;">
+                    <div class="avatar" id="display-user-avatar" style="position: relative;">
+                        A
+                        <span id="user-status-dot" class="status-dot online"></span>
                     </div>
+                    <div class="user-info" style="flex: 1;">
+                        <span class="user-name" id="display-username" style="display: block; font-weight: 500; font-size: 0.9rem; color: var(--text-primary);">Admin User</span>
+                        <span class="user-role" id="display-user-role" style="display: block; font-size: 0.75rem; color: var(--text-muted);">Super Admin</span>
+                    </div>
+                    <i data-lucide="chevron-up" style="width: 16px; height: 16px; color: var(--text-muted);"></i>
                 </div>
-                <button id="logout-btn" class="btn btn-outline btn-block btn-small text-muted" aria-label="Sign Out">
-                    <i data-lucide="log-out"></i> Sign Out
-                </button>
+
+                <!-- Profile Context Menu -->
+                <div id="profile-context-menu" class="dropdown-menu card" style="display: none; position: absolute; bottom: calc(100% + 5px); left: 1rem; width: calc(100% - 2rem); padding: 0.5rem; z-index: 100;">
+                    <div class="menu-label" style="padding: 0.5rem 0.75rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 600;">Status</div>
+                    <button class="menu-item" onclick="toggleUserStatus('online')">
+                        <span class="status-dot online" style="position: static; transform: none; width: 8px; height: 8px;"></span> Online
+                    </button>
+                    <button class="menu-item" onclick="toggleUserStatus('away')">
+                        <span class="status-dot away" style="position: static; transform: none; width: 8px; height: 8px;"></span> Away
+                    </button>
+                    <div class="divider-horizontal" style="margin: 0.25rem 0;"></div>
+                    <div class="menu-label" style="padding: 0.5rem 0.75rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 600;">Manage</div>
+                    <button class="menu-item" onclick="openMyBorrowedBooks()">
+                        <i data-lucide="book" style="width: 16px; height: 16px; color: var(--primary);"></i> My Borrowed Books
+                    </button>
+                    <button class="menu-item" onclick="switchView('settings-view')">
+                        <i data-lucide="settings" style="width: 16px; height: 16px; color: var(--text-secondary);"></i> Settings
+                    </button>
+                    <div class="divider-horizontal" style="margin: 0.25rem 0;"></div>
+                    <button id="logout-btn" class="menu-item text-danger" style="color: var(--danger) !important;">
+                        <i data-lucide="log-out" style="width: 16px; height: 16px;"></i> Sign Out
+                    </button>
+                </div>
             </div>
         </aside>
 
