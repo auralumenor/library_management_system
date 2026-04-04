@@ -38,9 +38,24 @@
                             <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
                         </div>
                     </div>
+                    <div id="login-error-msg" class="text-danger text-sm mt-sm text-center d-none" style="margin-top: 0.5rem; font-weight: 500;"></div>
                     <button type="submit" class="btn btn-primary btn-block mt-sm">
                         <i data-lucide="log-in"></i> Sign In
                     </button>
+                    
+                    <div class="auth-divider">
+                        <span>or continue with</span>
+                    </div>
+
+                    <div class="social-login" style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button type="button" class="btn btn-outline btn-block social-btn" onclick="mockSocialLogin('Google')">
+                            <i data-lucide="chrome" style="color: #ea4335;"></i> Google
+                        </button>
+                        <button type="button" class="btn btn-outline btn-block social-btn" onclick="mockSocialLogin('Facebook')">
+                            <i data-lucide="facebook" style="color: #1877f2;"></i> Facebook
+                        </button>
+                    </div>
+
                     <div class="auth-footer text-center mt-lg">
                         <p class="text-secondary text-sm">Don't have an account? <span class="auth-toggle text-primary" onclick="toggleAuthMode()">Sign up here</span></p>
                     </div>
@@ -72,6 +87,20 @@
                     <button type="submit" class="btn btn-success btn-block mt-sm">
                         <i data-lucide="user-check"></i> Register Account
                     </button>
+
+                    <div class="auth-divider">
+                        <span>or register with</span>
+                    </div>
+
+                    <div class="social-login" style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button type="button" class="btn btn-outline btn-block social-btn" onclick="mockSocialLogin('Google')">
+                            <i data-lucide="chrome" style="color: #ea4335;"></i> Google
+                        </button>
+                        <button type="button" class="btn btn-outline btn-block social-btn" onclick="mockSocialLogin('Facebook')">
+                            <i data-lucide="facebook" style="color: #1877f2;"></i> Facebook
+                        </button>
+                    </div>
+
                     <div class="auth-footer text-center mt-lg">
                         <p class="text-secondary text-sm">Already registered? <span class="auth-toggle text-primary" onclick="toggleAuthMode()">Sign in</span></p>
                     </div>
@@ -166,27 +195,36 @@
                         <div class="kpi-icon-wrapper primary">
                             <i data-lucide="book"></i>
                         </div>
-                        <div class="kpi-info">
+                        <div class="kpi-info" style="flex: 1;">
                             <p class="kpi-label">Total Books</p>
                             <h3 class="kpi-value" id="stat-total">0</h3>
+                        </div>
+                        <div class="kpi-trend text-emerald text-sm" style="font-weight: 500; display: flex; align-items: center; gap: 4px;">
+                            <i data-lucide="trending-up" style="width: 14px; height: 14px;"></i> +12%
                         </div>
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-icon-wrapper emerald">
                             <i data-lucide="check-circle"></i>
                         </div>
-                        <div class="kpi-info">
+                        <div class="kpi-info" style="flex: 1;">
                             <p class="kpi-label">Available for Loan</p>
                             <h3 class="kpi-value" id="stat-available">0</h3>
+                        </div>
+                        <div class="kpi-trend text-emerald text-sm" style="font-weight: 500; display: flex; align-items: center; gap: 4px;">
+                            <i data-lucide="trending-up" style="width: 14px; height: 14px;"></i> +5%
                         </div>
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-icon-wrapper amber">
                             <i data-lucide="clock"></i>
                         </div>
-                        <div class="kpi-info">
+                        <div class="kpi-info" style="flex: 1;">
                             <p class="kpi-label">Currently Borrowed</p>
                             <h3 class="kpi-value" id="stat-borrowed">0</h3>
+                        </div>
+                        <div class="kpi-trend text-danger text-sm" style="font-weight: 500; display: flex; align-items: center; gap: 4px;">
+                            <i data-lucide="trending-down" style="width: 14px; height: 14px;"></i> -2%
                         </div>
                     </div>
                 </section>
@@ -342,6 +380,18 @@
                         </div>
                     </div>
                     <div class="card list-card">
+                        <div class="card-header flex-align" style="gap: 1rem; flex-wrap: wrap;">
+                            <div class="search-container" style="flex: 1; min-width: 200px;">
+                                <i data-lucide="search" class="search-icon"></i>
+                                <input type="text" id="member-search" placeholder="Search members by username...">
+                            </div>
+                            <select id="filter-member-role" class="form-select" style="width: auto;">
+                                <option value="all">All Roles</option>
+                                <option value="Super Admin">Super Admin</option>
+                                <option value="Librarian">Librarian</option>
+                                <option value="Member">Member</option>
+                            </select>
+                        </div>
                         <div class="card-body p-0">
                             <div class="list-headers">
                                 <div class="header-title">Username</div>

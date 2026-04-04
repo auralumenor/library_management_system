@@ -19,7 +19,7 @@ let books = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
 
 // Load registered users array
 let users = JSON.parse(localStorage.getItem(USERS_KEY)) || [
-    { username: 'admin', password: 'password', role: 'Super Admin', status: 'Active' }
+    { username: 'admin', password: 'password', role: 'Super Admin', status: 'Active', lastActive: '2 mins ago', permissions: { inventory: true, delete: true } }
 ];
 
 // Load currently logged in user (if any)
@@ -205,6 +205,30 @@ window.executeClearData = executeClearData;
 window.openAddBookModal = openAddBookModal;
 window.openAddMemberModal = openAddMemberModal;
 
+function mockSocialLogin(provider) {
+    showToast(`${provider} Login`, `Interactive mock: Setting up secure connection to ${provider}...`, "info");
+    
+    // Simulate short network delay
+    setTimeout(() => {
+        showToast("Social Login Failed", `Third-party login via ${provider} is disabled in this environment.`, "error");
+        
+        // Add minimal feedback to the form container itself
+        const formToShake = !registerContainer.classList.contains('d-none') ? registerForm : loginForm;
+        if (formToShake) {
+            formToShake.classList.remove('shake');
+            void formToShake.offsetWidth;
+            formToShake.classList.add('shake');
+        }
+
+        const msgElement = !registerContainer.classList.contains('d-none') ? null : document.getElementById('login-error-msg');
+        if (msgElement) {
+            msgElement.textContent = `Authentication via ${provider} could not be completed.`;
+            msgElement.classList.remove('d-none');
+        }
+    }, 800);
+}
+window.mockSocialLogin = mockSocialLogin;
+
 // ==========================================
 // 3. TOAST NOTIFICATIONS
 // ==========================================
@@ -254,20 +278,40 @@ function handleLogin(event) {
     event.preventDefault();
     const user = loginUsernameInput.value.trim();
     const pass = loginPasswordInput.value.trim();
+    const errorMsgElement = document.getElementById('login-error-msg');
 
     if (!user || !pass) {
+        if (errorMsgElement) {
+            errorMsgElement.textContent = "Username and password required.";
+            errorMsgElement.classList.remove('d-none');
+        }
         showToast("Error", "Username and password required.", "error");
+        
+        // Trigger shake
+        loginForm.classList.remove('shake');
+        void loginForm.offsetWidth; // force reflow
+        loginForm.classList.add('shake');
         return;
     }
 
     const foundUser = users.find(u => u.username === user && u.password === pass);
     if (foundUser) {
         currentUser = foundUser;
+        if (errorMsgElement) errorMsgElement.classList.add('d-none');
         saveSession();
         checkAuth();
         showToast("Success", `Welcome back, ${user}!`, "success");
     } else {
+        if (errorMsgElement) {
+            errorMsgElement.textContent = "Invalid username or password.";
+            errorMsgElement.classList.remove('d-none');
+        }
         showToast("Access Denied", "Invalid username or password.", "error");
+        
+        // Trigger shake
+        loginForm.classList.remove('shake');
+        void loginForm.offsetWidth; // force reflow
+        loginForm.classList.add('shake');
     }
 }
 
@@ -287,7 +331,7 @@ function handleSignup(event) {
         return;
     }
 
-    const newUser = { username: user, password: pass, role: 'Super Admin', status: 'Active' };
+    const newUser = { username: user, password: pass, role: 'Super Admin', status: 'Active', lastActive: 'Just now', permissions: { inventory: true, delete: false } };
     users.push(newUser);
     saveUsers();
 
@@ -434,6 +478,15 @@ let inventorySearchQuery = '';
 if (filterStatus) filterStatus.addEventListener('change', (e) => { inventoryFilterStatus = e.target.value; renderInventoryUI(); });
 if (filterGenre) filterGenre.addEventListener('change', (e) => { inventoryFilterGenre = e.target.value; renderInventoryUI(); });
 if (inventorySearchInput) inventorySearchInput.addEventListener('input', (e) => { inventorySearchQuery = e.target.value.toLowerCase(); renderInventoryUI(); });
+
+// Member Listeners
+let memberFilterRole = 'all';
+let memberSearchQuery = '';
+const memberSearchInput = document.getElementById('member-search');
+const filterMemberRole = document.getElementById('filter-member-role');
+
+if (filterMemberRole) filterMemberRole.addEventListener('change', (e) => { memberFilterRole = e.target.value; renderMembersUI(); });
+if (memberSearchInput) memberSearchInput.addEventListener('input', (e) => { memberSearchQuery = e.target.value.toLowerCase(); renderMembersUI(); });
 
 function renderInventoryUI() {
     if (!fullInventoryList) return;
@@ -643,19 +696,31 @@ function renderBooksUI() {
         borrowedBooks.forEach(book => {
             const bItem = document.createElement('div');
             bItem.className = 'book-item';
+            
+            // Mock time remaining progress
+            const mockProgress = Math.floor(Math.random() * 60) + 30; // 30 to 90
+            const isCritical = mockProgress > 80;
+            const barColor = isCritical ? 'var(--danger)' : 'var(--primary)';
+            
             bItem.innerHTML = `
                 <div class="book-info">
                     <div class="book-icon" style="color: var(--amber);"><i data-lucide="clock"></i></div>
-                    <div class="book-details">
+                    <div class="book-details" style="min-width: 150px;">
                         <h3>${book.title}</h3>
-                        <p>${book.author}</p>
+                        <p>Loaned to: <strong>${book.borrowerName || 'Unknown'}</strong></p>
+                        <div style="margin-top: 0.5rem; width: 100%; height: 6px; background: var(--border-color); border-radius: var(--radius-full); overflow: hidden;">
+                            <div style="height: 100%; width: ${mockProgress}%; background: ${barColor}; border-radius: var(--radius-full);"></div>
+                        </div>
                     </div>
                 </div>
                 <div class="book-status">
-                    <span class="badge badge-amber">Active Loan</span>
+                    <span class="badge badge-amber">${isCritical ? 'Overdue Soon' : 'Active'}</span>
                 </div>
                 <div class="book-actions">
-                    <button class="btn btn-small btn-success" onclick="toggleBorrowStatus(${book.id})">
+                    <button class="btn btn-small btn-outline" onclick="showToast('Reminder Sent', 'Pinged ${book.borrowerName || 'user'}!', 'info')" title="Send Reminder">
+                        <i data-lucide="send"></i>
+                    </button>
+                    <button class="btn btn-small btn-success" onclick="toggleBorrowStatus(${book.id})" title="Mark Returned">
                         <i data-lucide="check"></i> Mark Returned
                     </button>
                 </div>
@@ -678,18 +743,25 @@ function renderMembersUI() {
     if (!fullMembersList) return;
     fullMembersList.innerHTML = "";
     
-    if (users.length === 0) {
+    const filteredUsers = users.filter(user => {
+        const matchesSearch = user.username.toLowerCase().includes(memberSearchQuery);
+        const matchesRole = memberFilterRole === 'all' ? true : user.role === memberFilterRole;
+        return matchesSearch && matchesRole;
+    });
+    
+    if (filteredUsers.length === 0) {
         fullMembersList.innerHTML = `
             <div class="empty-state">
                 <i data-lucide="users"></i>
-                <p>No registered members found.</p>
+                <p>No registered members match your criteria.</p>
             </div>
         `;
     } else {
-        users.forEach(user => {
+        filteredUsers.forEach(user => {
             const isSuspended = user.status === 'Suspended';
             const statusBadge = isSuspended ? '<span class="badge badge-gray">Suspended</span>' : '<span class="badge badge-emerald">Active</span>';
             const roleText = user.role || 'Member';
+            const lastActive = user.lastActive || 'Never';
 
             const mItem = document.createElement('div');
             mItem.className = 'book-item';
@@ -697,7 +769,7 @@ function renderMembersUI() {
                 <div class="book-info">
                     <div class="book-icon"><i data-lucide="user"></i></div>
                     <div class="book-details">
-                        <h3>${user.username}</h3>
+                        <h3>${user.username} <span class="text-xs text-muted" style="font-weight:normal; margin-left:8px;">Last active: ${lastActive}</span></h3>
                         <p>${roleText}</p>
                     </div>
                 </div>
@@ -724,14 +796,34 @@ function renderMembersUI() {
 function showMemberInfo(username) {
     const user = users.find(u => u.username === username);
     if (!user) return;
+    
+    // Mock Timeline Data
+    const mockTimeline = `
+        <div class="activity-timeline" style="text-align: left; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+            <h4 style="margin-bottom: 1rem; color: var(--text-primary); font-size: 0.9rem;">Recent Activity</h4>
+            <div style="display: flex; gap: 0.75rem; margin-bottom: 0.75rem;">
+                <div style="color: var(--primary);"><i data-lucide="log-in" style="width: 16px; height: 16px;"></i></div>
+                <div><p style="font-size: 0.85rem; color: var(--text-primary);">Logged into dashboard</p><span style="font-size: 0.75rem; color: var(--text-muted);">${user.lastActive || 'Today, 09:41 AM'}</span></div>
+            </div>
+            <div style="display: flex; gap: 0.75rem; margin-bottom: 0.75rem;">
+                <div style="color: var(--emerald);"><i data-lucide="book-open" style="width: 16px; height: 16px;"></i></div>
+                <div><p style="font-size: 0.85rem; color: var(--text-primary);">Processed returned book</p><span style="font-size: 0.75rem; color: var(--text-muted);">Yesterday, 04:20 PM</span></div>
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+                <div style="color: var(--amber);"><i data-lucide="settings" style="width: 16px; height: 16px;"></i></div>
+                <div><p style="font-size: 0.85rem; color: var(--text-primary);">Updated system settings</p><span style="font-size: 0.75rem; color: var(--text-muted);">Mar 28, 11:05 AM</span></div>
+            </div>
+        </div>
+    `;
+
     openModal(
         "Member Details",
         `<div style="text-align: center;">
-            <div class="avatar" style="width: 64px; height: 64px; margin: 0 auto 1rem auto; font-size: 1.5rem;">${user.username.charAt(0).toUpperCase()}</div>
+            <div class="avatar" style="width: 64px; height: 64px; margin: 0 auto 1rem auto; font-size: 1.5rem; background: var(--primary-light); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">${user.username.charAt(0).toUpperCase()}</div>
             <h3 style="color: var(--text-primary); font-size: 1.25rem;">${user.username}</h3>
             <p style="color: var(--text-muted); margin-bottom: 0.5rem;">${user.role || 'Member'}</p>
-            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">Joined recently</p>
             <span class="badge ${user.status === 'Suspended' ? 'badge-gray' : 'badge-emerald'}">${user.status || 'Active'}</span>
+            ${mockTimeline}
         </div>`,
         `<button class="btn btn-primary" onclick="closeModal()">Done</button>`
     );
@@ -741,8 +833,11 @@ function editMemberModal(username) {
     const user = users.find(u => u.username === username);
     if (!user) return;
     
+    // Ensure permissions exist
+    const perms = user.permissions || { inventory: false, delete: false };
+
     openModal(
-        "Edit Member",
+        "Edit Member Permissions",
         `<div class="input-group">
             <label>Role</label>
             <select id="edit-member-role" class="form-select">
@@ -752,26 +847,54 @@ function editMemberModal(username) {
             </select>
          </div>
          <div class="input-group">
-            <label>Status</label>
+            <label>Account Status</label>
             <select id="edit-member-status" class="form-select">
                 <option value="Active" ${user.status === 'Active' ? 'selected' : ''}>Active</option>
                 <option value="Suspended" ${user.status === 'Suspended' ? 'selected' : ''}>Suspended</option>
             </select>
+         </div>
+         <div style="margin-top: 1.5rem;">
+            <p style="font-weight: 500; font-size: 0.9rem; margin-bottom: 1rem;">Specific Permissions</p>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Manage Inventory</h4>
+                    <p>Add & edit standard details.</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="edit-perm-inventory" ${perms.inventory ? 'checked' : ''}>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Destructive Actions</h4>
+                    <p>Allows deleting books & members.</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="edit-perm-delete" ${perms.delete ? 'checked' : ''}>
+                    <span class="slider"></span>
+                </label>
+            </div>
          </div>`,
         `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
-         <button class="btn btn-primary" onclick="saveMemberStatus('${user.username}')"><i data-lucide="save"></i> Save</button>`
+         <button class="btn btn-primary" onclick="saveMemberStatus('${user.username}')"><i data-lucide="save"></i> Save Changes</button>`
     );
 }
 
 function saveMemberStatus(username) {
     const role = document.getElementById('edit-member-role').value;
     const status = document.getElementById('edit-member-status').value;
+    const permInventory = document.getElementById('edit-perm-inventory').checked;
+    const permDelete = document.getElementById('edit-perm-delete').checked;
+    
     const user = users.find(u => u.username === username);
     if (user) {
         user.role = role;
         user.status = status;
+        user.permissions = { inventory: permInventory, delete: permDelete };
+        
         saveUsers();
-        showToast("Updated", `${username}'s role/status updated.`, "success");
+        showToast("Updated", `Permissions for ${username} saved successfully.`, "success");
         renderMembersUI();
         closeModal();
     }
